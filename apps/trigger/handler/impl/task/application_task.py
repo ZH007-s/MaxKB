@@ -35,7 +35,7 @@ def conversion_custom_value(value, _type):
     if ['array', 'dict', 'float', 'int', 'boolean', 'any'].__contains__(_type):
         try:
             return json.loads(value)
-        except Exception as e:
+        except Exception:
             pass
     return value
 
@@ -60,15 +60,14 @@ def get_field_value(value, kwargs, _type, required, default_value, field):
         _value = value.get('value')
         if _value:
             _value = conversion_custom_value(_value, _type)
-        else:
-            if default_value or (_type == 'boolean' and default_value == False):
-                return default_value
-            if required:
-                raise Exception(f'{field} is required')
-            else:
-                return None
     else:
         _value = get_reference(value.get('value'), kwargs)
+    if _value is None or (source == 'custom' and not _value):
+        if default_value or (_type == 'boolean' and default_value is False):
+            return default_value
+        if required:
+            raise Exception(f'{field} is required')
+        return None
     valid = valid_value_type(_value, _type)
     if not valid:
         raise Exception(f'{field} type error')
